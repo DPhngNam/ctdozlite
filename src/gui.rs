@@ -1384,7 +1384,7 @@ impl Default for AppSettings {
             show_all_contacts: false,
             language: "Tiếng Việt".into(),
             autostart_on_boot: true,
-            close_to_tray: false,
+            close_to_tray: cfg!(windows),
             remember_login: true,
             download_dir: default_dl,
             storage_root: String::new(),
@@ -6752,7 +6752,10 @@ impl ZaloGuiApp {
                         });
                         if close_resp.clicked() {
                             #[cfg(windows)]
-                            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                            {
+                                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                                ctx.request_repaint();
+                            }
                             #[cfg(not(windows))]
                             if to_tray {
                                 self.try_trigger_lock(ctx);
@@ -7870,6 +7873,7 @@ impl ZaloGuiApp {
                             self.try_trigger_lock(ctx);
                         }
                         Err(err) => {
+                            crate::logger::log_error("gui::windows_tray", &err.to_string());
                             eprintln!("Could not create Windows tray icon: {err}");
                             self.show_toast("Không thể tạo biểu tượng khay hệ thống.");
                         }
