@@ -7844,6 +7844,21 @@ impl ZaloGuiApp {
             }
             _ => {}
         }
+        if crate::single_instance::take_show_request()
+            && !self.allow_quit
+            && action != Some(Action::Quit)
+        {
+            if self.windows_tray.is_some() {
+                self.restore_windows_tray(ctx);
+            } else {
+                if self.app_locked {
+                    self.app_lock_ui.focus_requested = true;
+                }
+                ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+                ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+                ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+            }
+        }
 
         let (close_requested, ctrl_q, now_ui) = ctx.input(|i| {
             (
