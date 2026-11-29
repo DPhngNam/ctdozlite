@@ -66,6 +66,7 @@ call_trace.log
 graphify-out/
 /book/
 book/
+docs/superpowers/
 
 # Local agent tooling & skill kit (machine-specific, symlinked paths)
 .claude/
